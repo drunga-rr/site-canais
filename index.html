@@ -116,6 +116,68 @@
       background: #fff3f3;
       color: #b42318;
     }
+    .logo-canal {
+  width: 100%;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+.categoria {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e7f5ff;
+  color: #0d477c;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.programa {
+  font-size: 14px;
+  color: #087f5b;
+  font-weight: bold;
+}
+
+.indisponivel {
+  color: #999;
+  font-size: 14px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.modal-conteudo {
+  position: relative;
+  width: min(900px, 100%);
+  padding: 20px;
+  border-radius: 12px;
+  background: white;
+}
+
+.modal-conteudo h2 {
+  margin-top: 0;
+}
+
+.fechar {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 2;
+  padding: 2px 10px;
+  background: #d92d20;
+  color: white;
+  font-size: 25px;
+  border-radius: 5px;
+}
   </style>
 </head>
 
@@ -140,9 +202,36 @@
 
     <div id="status">Carregando canais...</div>
     <section id="lista" class="canais"></section>
+
+    <div id="playerModal" class="modal">
+  <div class="modal-conteudo">
+    <button class="fechar" onclick="fecharPlayer()">×</button>
+
+    <h2 id="tituloPlayer"></h2>
+
+    <iframe
+      id="iframePlayer"
+      width="100%"
+      height="480"
+      frameborder="0"
+      allowfullscreen
+      allow="autoplay; encrypted-media; picture-in-picture">
+    </iframe>
+  </div>
+    </div>
   </main>
 
   <script>
+    function abrirPlayer(url, nome) {
+  document.getElementById("tituloPlayer").textContent = nome;
+  document.getElementById("iframePlayer").src = url;
+  document.getElementById("playerModal").style.display = "flex";
+}
+
+function fecharPlayer() {
+  document.getElementById("iframePlayer").src = "";
+  document.getElementById("playerModal").style.display = "none";
+}
     const API = "https://api.reidoscanais.love";
 
     const lista = document.getElementById("lista");
@@ -161,26 +250,79 @@
 
         const resultado = await resposta.json();
 
-        // A imagem indica que os dados ficam dentro de resultado.data.
+        // A imagem indica que os dados ficam dentro de o.data.
         // O código também aceita diretamente um array, caso a API use esse formato.
-        const canais = Array.isArray(resultado)
-          ? resultado
-          : resultado.data || [];
+        const canais = resultado.data?.channels || [];
+const eventos = resultado.data?.events || [];
 
-        mostrarCanais(canais);
-      } catch (erro) {
-        status.textContent = "";
-        lista.innerHTML = `
-          <div class="erro">
-            Não foi possível carregar os canais.
-            Verifique se a API está online e se permite requisições
-            pelo navegador (CORS).
-          </div>
-        `;
+mostrarCanais(canais);{
+  status.textContent = `${canais.length} canal(is) encontrado(s).`;
 
-        console.error(erro);
-      }
-    }
+  if (canais.length === 0) {
+    lista.innerHTML = "<p>Nenhum canal encontrado.</p>";
+    return;
+  }
+
+  lista.innerHTML = canais.map(canal => {
+    const nome = canal.name || "Canal sem nome";
+    const descricao = canal.description || "Canal disponível";
+    const categoria = canal.category || "Sem categoria";
+    const logo = canal.logo_url || "";
+
+    const embed =
+      canal.embeds &&
+      canal.embeds.length > 0
+        ? canal.embeds[0].embed_url
+        : null;
+
+    const programaAtual =
+      canal.epg && canal.epg.current
+        ? canal.epg.current.title
+        : null;
+
+    return `
+      <article class="canal">
+        ${
+          logo
+            ? `<img
+                src="${escaparAtributo(logo)}"
+                alt="Logo do ${escaparHTML(nome)}"
+                class="logo-canal"
+              >`
+            : ""
+        }
+
+        <h3>${escaparHTML(nome)}</h3>
+
+        <span class="categoria">
+          ${escaparHTML(categoria)}
+        </span>
+
+        <p>${escaparHTML(descricao)}</p>
+
+        ${
+          programaAtual
+            ? `<p class="programa">
+                Agora: ${escaparHTML(programaAtual)}
+              </p>`
+            : ""
+        }
+
+        ${
+          embed
+            ? `<button
+                class="assistir"
+                onclick="abrirPlayer('${escaparAtributo(embed)}', '${escaparAtributo(nome)}')">
+                Assistir
+              </button>`
+            : `<p class="indisponivel">
+                Reprodução indisponível
+              </p>`
+        }
+      </article>
+    `;
+  }).join("");
+        }
 
     function mostrarCanais(canais) {
       status.textContent = `${canais.length} canal(is) encontrado(s).`;
@@ -274,6 +416,17 @@
     });
 
     carregarCanais();
+
+        const resposta = await fetch(
+  `${API}/channels?category=Esportes`
+);
+
+        const resposta = await fetch(
+  `${API}/sports?status=live`
+);
+        const resposta = await fetch(
+  `${API}/channels/categories`
+);
   </script>
 </body>
 </html>
