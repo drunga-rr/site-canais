@@ -1,1 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <title>Canais ao vivo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #102a43;
+    }
+
+    header {
+      padding: 35px 20px;
+      background: linear-gradient(135deg, #0d477c, #1683b8);
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .barra {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px;
+      border: 1px solid #ccd6e0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 8px;
+      background: #087f5b;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #056044;
+    }
+
+    #status {
+      margin: 15px 0;
+      color: #52606d;
+    }
+
+    .canais {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .canal {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .canal h3 {
+      margin-top: 0;
+      color: #0d477c;
+    }
+
+    .canal p {
+      color: #52606d;
+    }
+
+    .assistir {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #0d477c;
+      color: white;
+      text-decoration: none;
+    }
+
+    .assistir:hover {
+      background: #08345c;
+    }
+
+    .erro {
+      padding: 18px;
+      border-radius: 8px;
+      background: #fff3f3;
+      color: #b42318;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Canais ao vivo</h1>
+    <p>Consulte canais usando uma API pública</p>
+  </header>
+
+  <main>
+    <div class="barra">
+      <input
+        id="busca"
+        type="search"
+        placeholder="Digite o nome de um canal..."
+      >
+
+      <button onclick="buscarCanais()">
+        Buscar
+      </button>
+    </div>
+
+    <div id="status">Carregando canais...</div>
+    <section id="lista" class="canais"></section>
+  </main>
+
+  <script>
+    const API = "https://api.reidoscanais.love";
+
+    const lista = document.getElementById("lista");
+    const status = document.getElementById("status");
+    const busca = document.getElementById("busca");
+
+    async function carregarCanais() {
+      try {
+        status.textContent = "Buscando canais...";
+
+        const resposta = await fetch(`${API}/channels`);
+
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP ${resposta.status}`);
+        }
+
+        const resultado = await resposta.json();
+
+        // A imagem indica que os dados ficam dentro de resultado.data.
+        // O código também aceita diretamente um array, caso a API use esse formato.
+        const canais = Array.isArray(resultado)
+          ? resultado
+          : resultado.data || [];
+
+        mostrarCanais(canais);
+      } catch (erro) {
+        status.textContent = "";
+        lista.innerHTML = `
+          <div class="erro">
+            Não foi possível carregar os canais.
+            Verifique se a API está online e se permite requisições
+            pelo navegador (CORS).
+          </div>
+        `;
+
+        console.error(erro);
+      }
+    }
+
+    function mostrarCanais(canais) {
+      status.textContent = `${canais.length} canal(is) encontrado(s).`;
+
+      if (canais.length === 0) {
+        lista.innerHTML = "<p>Nenhum canal encontrado.</p>";
+        return;
+      }
+
+      lista.innerHTML = canais.map(canal => {
+        const nome = canal.name || canal.title || canal.nome || "Canal sem nome";
+        const descricao = canal.description || canal.category || "Canal disponível";
+        const link = canal.url || canal.stream_url || canal.link || "#";
+
+        return `
+          <article class="canal">
+            <h3>${escaparHTML(nome)}</h3>
+            <p>${escaparHTML(descricao)}</p>
+
+            ${
+              link !== "#"
+                ? `<a class="assistir"
+                    href="${escaparAtributo(link)}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Abrir canal
+                  </a>`
+                : ""
+            }
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function buscarCanais() {
+      const termo = busca.value.trim();
+
+      if (!termo) {
+        carregarCanais();
+        return;
+      }
+
+      try {
+        status.textContent = "Pesquisando...";
+        lista.innerHTML = "";
+
+        const resposta = await fetch(
+          `${API}/search?q=${encodeURIComponent(termo)}`
+        );
+
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP ${resposta.status}`);
+        }
+
+        const resultado = await resposta.json();
+
+        const canais = Array.isArray(resultado)
+          ? resultado
+          : resultado.data || [];
+
+        mostrarCanais(canais);
+      } catch (erro) {
+        status.textContent = "";
+        lista.innerHTML = `
+          <div class="erro">
+            Erro ao realizar a busca.
+          </div>
+        `;
+
+        console.error(erro);
+      }
+    }
+
+    function escaparHTML(texto) {
+      return String(texto)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escaparAtributo(texto) {
+      return escaparHTML(texto);
+    }
+
+    busca.addEventListener("keydown", evento => {
+      if (evento.key === "Enter") {
+        buscarCanais();
+      }
+    });
+
+    carregarCanais();
+  </script>
+</body>
+</html>
