@@ -210,14 +210,16 @@
 
     <h2 id="tituloPlayer"></h2>
 
-    <iframe
-      id="iframePlayer"
-      width="100%"
-      height="480"
-      frameborder="0"
-      allowfullscreen
-      allow="autoplay; encrypted-media; picture-in-picture">
-    </iframe>
+<iframe
+  id="iframePlayer"
+  width="100%"
+  height="480"
+  frameborder="0"
+  allowfullscreen
+  allow="autoplay; encrypted-media; picture-in-picture"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-presentation">
+</iframe>
+    
   </div>
     </div>
   </main>
@@ -365,15 +367,23 @@
     }
   }
 
-  function abrirPlayer(url, nome) {
-    const modal = document.getElementById("playerModal");
-    const iframe = document.getElementById("iframePlayer");
-    const titulo = document.getElementById("tituloPlayer");
+function abrirPlayer(url, nome) {
+  const modal = document.getElementById("playerModal");
+  const iframe = document.getElementById("iframePlayer");
+  const titulo = document.getElementById("tituloPlayer");
 
-    titulo.textContent = nome;
-    iframe.src = url;
-    modal.style.display = "flex";
-  }
+  titulo.textContent = nome;
+  iframe.src = url;
+  modal.style.display = "flex";
+}
+
+function fecharPlayer() {
+  const modal = document.getElementById("playerModal");
+  const iframe = document.getElementById("iframePlayer");
+
+  iframe.src = "";
+  modal.style.display = "none";
+}
 
   function fecharPlayer() {
     const modal = document.getElementById("playerModal");
