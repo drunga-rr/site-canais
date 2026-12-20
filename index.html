@@ -202,7 +202,8 @@
 
     <div id="status">Carregando canais...</div>
     <section id="lista" class="canais"></section>
-
+    <input id="busca" type="search">
+    
     <div id="playerModal" class="modal">
   <div class="modal-conteudo">
     <button class="fechar" onclick="fecharPlayer()">×</button>
@@ -221,212 +222,177 @@
     </div>
   </main>
 
-  <script>
-    function abrirPlayer(url, nome) {
-  document.getElementById("tituloPlayer").textContent = nome;
-  document.getElementById("iframePlayer").src = url;
-  document.getElementById("playerModal").style.display = "flex";
-}
+<script>
+  const API = "https://api.reidoscanais.love";
 
-function fecharPlayer() {
-  document.getElementById("iframePlayer").src = "";
-  document.getElementById("playerModal").style.display = "none";
-}
-    const API = "https://api.reidoscanais.love";
+  const lista = document.getElementById("lista");
+  const status = document.getElementById("status");
+  const busca = document.getElementById("busca");
 
-    const lista = document.getElementById("lista");
-    const status = document.getElementById("status");
-    const busca = document.getElementById("busca");
+  async function carregarCanais() {
+    try {
+      status.textContent = "Carregando canais...";
 
-    async function carregarCanais() {
-      try {
-        status.textContent = "Buscando canais...";
+      const resposta = await fetch(`${API}/channels`);
 
-        const resposta = await fetch(`${API}/channels`);
+      if (!resposta.ok) {
+        throw new Error(`Erro HTTP: ${resposta.status}`);
+      }
 
-        if (!resposta.ok) {
-          throw new Error(`Erro HTTP ${resposta.status}`);
-        }
+      const resultado = await resposta.json();
 
-        const resultado = await resposta.json();
+      console.log("Resposta da API:", resultado);
 
-        // A imagem indica que os dados ficam dentro de o.data.
-        // O código também aceita diretamente um array, caso a API use esse formato.
-        const canais = resultado.data?.channels || [];
-const eventos = resultado.data?.events || [];
+      const canais = resultado.data || [];
 
-mostrarCanais(canais);{
-  status.textContent = `${canais.length} canal(is) encontrado(s).`;
+      mostrarCanais(canais);
+    } catch (erro) {
+      console.error("Erro ao carregar canais:", erro);
 
-  if (canais.length === 0) {
-    lista.innerHTML = "<p>Nenhum canal encontrado.</p>";
-    return;
+      status.textContent = "Erro ao carregar os canais.";
+      lista.innerHTML = `
+        <div class="erro">
+          Não foi possível carregar os canais.
+          Abra o console do navegador para ver o erro.
+        </div>
+      `;
+    }
   }
 
-  lista.innerHTML = canais.map(canal => {
-    const nome = canal.name || "Canal sem nome";
-    const descricao = canal.description || "Canal disponível";
-    const categoria = canal.category || "Sem categoria";
-    const logo = canal.logo_url || "";
+  function mostrarCanais(canais) {
+    status.textContent = `${canais.length} canal(is) encontrado(s).`;
 
-    const embed =
-      canal.embeds &&
-      canal.embeds.length > 0
-        ? canal.embeds[0].embed_url
-        : null;
+    lista.innerHTML = "";
 
-    const programaAtual =
-      canal.epg && canal.epg.current
-        ? canal.epg.current.title
-        : null;
+    canais.forEach(canal => {
+      const card = document.createElement("article");
+      card.className = "canal";
 
-    return `
-      <article class="canal">
+      const nome = canal.name || "Canal sem nome";
+      const descricao = canal.description || "Canal disponível";
+      const categoria = canal.category || "Sem categoria";
+      const logo = canal.logo_url || "";
+
+      const embed =
+        canal.embeds &&
+        canal.embeds.length > 0
+          ? canal.embeds[0].embed_url
+          : "";
+
+      const programa =
+        canal.epg &&
+        canal.epg.current
+          ? canal.epg.current.title
+          : "";
+
+      card.innerHTML = `
         ${
           logo
             ? `<img
-                src="${escaparAtributo(logo)}"
-                alt="Logo do ${escaparHTML(nome)}"
+                src="${logo}"
+                alt="Logo de ${nome}"
                 class="logo-canal"
               >`
             : ""
         }
 
-        <h3>${escaparHTML(nome)}</h3>
+        <h3>${nome}</h3>
 
         <span class="categoria">
-          ${escaparHTML(categoria)}
+          ${categoria}
         </span>
 
-        <p>${escaparHTML(descricao)}</p>
+        <p>${descricao}</p>
 
         ${
-          programaAtual
-            ? `<p class="programa">
-                Agora: ${escaparHTML(programaAtual)}
-              </p>`
+          programa
+            ? `<p class="programa">Agora: ${programa}</p>`
             : ""
         }
 
         ${
           embed
-            ? `<button
-                class="assistir"
-                onclick="abrirPlayer('${escaparAtributo(embed)}', '${escaparAtributo(nome)}')">
+            ? `<button class="assistir">
                 Assistir
               </button>`
             : `<p class="indisponivel">
                 Reprodução indisponível
               </p>`
         }
-      </article>
-    `;
-  }).join("");
-        }
+      `;
 
-    function mostrarCanais(canais) {
-      status.textContent = `${canais.length} canal(is) encontrado(s).`;
+      if (embed) {
+        const botao = card.querySelector(".assistir");
 
-      if (canais.length === 0) {
-        lista.innerHTML = "<p>Nenhum canal encontrado.</p>";
-        return;
+        botao.addEventListener("click", () => {
+          abrirPlayer(embed, nome);
+        });
       }
 
-      lista.innerHTML = canais.map(canal => {
-        const nome = canal.name || canal.title || canal.nome || "Canal sem nome";
-        const descricao = canal.description || canal.category || "Canal disponível";
-        const link = canal.url || canal.stream_url || canal.link || "#";
-
-        return `
-          <article class="canal">
-            <h3>${escaparHTML(nome)}</h3>
-            <p>${escaparHTML(descricao)}</p>
-
-            ${
-              link !== "#"
-                ? `<a class="assistir"
-                    href="${escaparAtributo(link)}"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    Abrir canal
-                  </a>`
-                : ""
-            }
-          </article>
-        `;
-      }).join("");
-    }
-
-    async function buscarCanais() {
-      const termo = busca.value.trim();
-
-      if (!termo) {
-        carregarCanais();
-        return;
-      }
-
-      try {
-        status.textContent = "Pesquisando...";
-        lista.innerHTML = "";
-
-        const resposta = await fetch(
-          `${API}/search?q=${encodeURIComponent(termo)}`
-        );
-
-        if (!resposta.ok) {
-          throw new Error(`Erro HTTP ${resposta.status}`);
-        }
-
-        const resultado = await resposta.json();
-
-        const canais = Array.isArray(resultado)
-          ? resultado
-          : resultado.data || [];
-
-        mostrarCanais(canais);
-      } catch (erro) {
-        status.textContent = "";
-        lista.innerHTML = `
-          <div class="erro">
-            Erro ao realizar a busca.
-          </div>
-        `;
-
-        console.error(erro);
-      }
-    }
-
-    function escaparHTML(texto) {
-      return String(texto)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function escaparAtributo(texto) {
-      return escaparHTML(texto);
-    }
-
-    busca.addEventListener("keydown", evento => {
-      if (evento.key === "Enter") {
-        buscarCanais();
-      }
+      lista.appendChild(card);
     });
+  }
 
-    carregarCanais();
+  async function buscarCanais() {
+    const termo = busca.value.trim();
 
-        const resposta = await fetch(
-  `${API}/channels?category=Esportes`
-);
+    if (!termo) {
+      carregarCanais();
+      return;
+    }
 
-        const resposta = await fetch(
-  `${API}/sports?status=live`
-);
-        const resposta = await fetch(
-  `${API}/channels/categories`
-);
-  </script>
+    try {
+      status.textContent = "Pesquisando...";
+      lista.innerHTML = "";
+
+      const resposta = await fetch(
+        `${API}/search?q=${encodeURIComponent(termo)}`
+      );
+
+      if (!resposta.ok) {
+        throw new Error(`Erro HTTP: ${resposta.status}`);
+      }
+
+      const resultado = await resposta.json();
+
+      const canais = resultado.data?.channels || [];
+
+      mostrarCanais(canais);
+    } catch (erro) {
+      console.error("Erro na busca:", erro);
+
+      status.textContent = "Erro ao pesquisar.";
+    }
+  }
+
+  function abrirPlayer(url, nome) {
+    const modal = document.getElementById("playerModal");
+    const iframe = document.getElementById("iframePlayer");
+    const titulo = document.getElementById("tituloPlayer");
+
+    titulo.textContent = nome;
+    iframe.src = url;
+    modal.style.display = "flex";
+  }
+
+  function fecharPlayer() {
+    const modal = document.getElementById("playerModal");
+    const iframe = document.getElementById("iframePlayer");
+
+    iframe.src = "";
+    modal.style.display = "none";
+  }
+
+  busca.addEventListener("keydown", evento => {
+    if (evento.key === "Enter") {
+      buscarCanais();
+    }
+  });
+
+  // Esta linha é indispensável:
+  carregarCanais();
+</script>
+
+          
 </body>
 </html>
