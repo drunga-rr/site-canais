@@ -389,11 +389,11 @@ if (embed) {
       }, 4000);
     }
 
-    function abrirModoAntigo() {
-      if (canalAtual) {
-        window.open(canalAtual, "_blank", "noopener,noreferrer");
-      }
-    }
+function abrirModoAntigo() {
+  if (canalAtual) {
+    window.location.href = canalAtual;
+  }
+}
 
     function fecharPlayer() {
       clearTimeout(temporizadorFallback);
