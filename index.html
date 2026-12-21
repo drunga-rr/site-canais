@@ -292,9 +292,7 @@
 class="logo-canal">` : ""}
           <h3>${escapar(nome)}</h3>
           <span class="categoria">${escapar(categoria)}</span>
-          ${programa
-  ? `<p class="programa">Agora: ${escapar(programa)}</p>`
-  : `<p class="categoria">${escapar(categoria)}</p>`
+        : `<p class="categoria">${escapar(categoria)}</p>`
 }
           ${programa ? `<p class="programa">Agora: ${escapar(programa)}</p>` : ""}
           ${embed ? `<button class="assistir">Assistir</button>` : `<p class="indisponivel">Reprodução indisponível</p>`}
