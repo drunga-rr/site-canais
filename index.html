@@ -3,13 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Canais ao vivo</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -25,15 +22,8 @@
       text-align: center;
     }
 
-    header h1 {
-      margin: 0 0 10px;
-      font-size: 36px;
-    }
-
-    header p {
-      margin: 0;
-      font-size: 18px;
-    }
+    header h1 { margin: 0 0 10px; font-size: 36px; }
+    header p { margin: 0; font-size: 18px; }
 
     main {
       max-width: 1200px;
@@ -65,9 +55,7 @@
       font-weight: bold;
     }
 
-    button:hover {
-      background: #056044;
-    }
+    button:hover { background: #056044; }
 
     #status {
       margin: 15px 0;
@@ -92,23 +80,17 @@
       color: #0d477c;
     }
 
-    .canal p {
-      color: #52606d;
-    }
+    .canal p { color: #52606d; }
 
     .assistir {
-      display: inline-block;
       margin-top: 10px;
       padding: 10px 14px;
       border-radius: 6px;
       background: #0d477c;
       color: white;
-      text-decoration: none;
     }
 
-    .assistir:hover {
-      background: #08345c;
-    }
+    .assistir:hover { background: #08345c; }
 
     .erro {
       padding: 18px;
@@ -116,88 +98,82 @@
       background: #fff3f3;
       color: #b42318;
     }
+
     .logo-canal {
-  width: 100%;
-  height: 100px;
-  object-fit: contain;
-  margin-bottom: 12px;
-}
+      width: 100%;
+      height: 100px;
+      object-fit: contain;
+      margin-bottom: 12px;
+    }
 
-.categoria {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #e7f5ff;
-  color: #0d477c;
-  font-size: 13px;
-  font-weight: bold;
-}
+    .categoria {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #e7f5ff;
+      color: #0d477c;
+      font-size: 13px;
+      font-weight: bold;
+    }
 
-.programa {
-  font-size: 14px;
-  color: #087f5b;
-  font-weight: bold;
-}
+    .programa {
+      font-size: 14px;
+      color: #087f5b !important;
+      font-weight: bold;
+    }
 
-.indisponivel {
-  color: #999;
-  font-size: 14px;
-}
+    .indisponivel {
+      color: #999 !important;
+      font-size: 14px;
+    }
 
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.85);
-}
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.85);
+    }
 
-.modal-conteudo {
-  position: relative;
-  width: min(900px, 100%);
-  padding: 20px;
-  border-radius: 12px;
-  background: white;
-}
+    .modal-conteudo {
+      position: relative;
+      width: min(900px, 100%);
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+    }
 
-.modal-conteudo h2 {
-  margin-top: 0;
-}
+    .modal-conteudo h2 { margin-top: 0; }
 
-.fechar {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  z-index: 2;
-  padding: 2px 10px;
-  background: #d92d20;
-  color: white;
-  font-size: 25px;
-  border-radius: 5px;
-}
+    .fechar {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      z-index: 2;
+      padding: 2px 10px;
+      background: #d92d20;
+      color: white;
+      font-size: 25px;
+      border-radius: 5px;
+    }
 
     .fallback-player {
-  display: none;
-  margin-top: 15px;
-  padding: 15px;
-  border-radius: 8px;
-  background: #fff4e5;
-  color: #7a4b00;
-  text-align: center;
-}
+      display: none;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #fff4e5;
+      color: #7a4b00;
+      text-align: center;
+    }
 
-.fallback-player button {
-  background: #0d477c;
-  color: white;
-  border: 0;
-  border-radius: 6px;
-  padding: 10px 16px;
-  cursor: pointer;
-  font-weight: bold;
-}
+    .fallback-player button {
+      background: #0d477c;
+      padding: 10px 16px;
+    }
   </style>
 </head>
 
@@ -214,253 +190,182 @@
         type="search"
         placeholder="Digite o nome de um canal..."
       >
-
-      <button onclick="buscarCanais()">
-        Buscar
-      </button>
+      <button id="botaoBuscar">Buscar</button>
     </div>
 
     <div id="status">Carregando canais...</div>
     <section id="lista" class="canais"></section>
-    <input id="busca" type="search">
-    
+
     <div id="playerModal" class="modal">
-<div id="playerModal" class="modal">
-  <div class="modal-conteudo">
-    <button class="fechar" onclick="fecharPlayer()">×</button>
+      <div class="modal-conteudo">
+        <button id="botaoFechar" class="fechar">×</button>
+        <h2 id="tituloPlayer"></h2>
 
-    <h2 id="tituloPlayer"></h2>
+        <iframe
+          id="iframePlayer"
+          width="100%"
+          height="480"
+          frameborder="0"
+          allowfullscreen
+          allow="autoplay; encrypted-media; picture-in-picture"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation">
+        </iframe>
 
-    <iframe
-      id="iframePlayer"
-      width="100%"
-      height="480"
-      frameborder="0"
-      allowfullscreen
-      allow="autoplay; encrypted-media; picture-in-picture"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation">
-    </iframe>
-
-    <div id="fallbackPlayer" class="fallback-player">
-      <p>
-        Este canal não carregou dentro do site.
-      </p>
-
-      <button onclick="abrirModoAntigo()">
-        Abrir modo compatível
-      </button>
+        <div id="fallbackPlayer" class="fallback-player">
+          <p>Este canal não carregou dentro do site.</p>
+          <button id="botaoModoAntigo">Abrir modo compatível</button>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
   </main>
 
-<script>
-  const API = "https://api.reidoscanais.love";
+  <script>
+    const API = "https://api.reidoscanais.love";
+    const lista = document.getElementById("lista");
+    const status = document.getElementById("status");
+    const busca = document.getElementById("busca");
+    const modal = document.getElementById("playerModal");
+    const iframe = document.getElementById("iframePlayer");
+    const tituloPlayer = document.getElementById("tituloPlayer");
+    const fallback = document.getElementById("fallbackPlayer");
 
-  const lista = document.getElementById("lista");
-  const status = document.getElementById("status");
-  const busca = document.getElementById("busca");
+    let canalAtual = "";
+    let temporizadorFallback = null;
 
-  async function carregarCanais() {
-    try {
-      status.textContent = "Carregando canais...";
-
-      const resposta = await fetch(`${API}/channels`);
-
-      if (!resposta.ok) {
-        throw new Error(`Erro HTTP: ${resposta.status}`);
-      }
-
-      const resultado = await resposta.json();
-
-      console.log("Resposta da API:", resultado);
-
-      const canais = resultado.data || [];
-
-      mostrarCanais(canais);
-    } catch (erro) {
-      console.error("Erro ao carregar canais:", erro);
-
-      status.textContent = "Erro ao carregar os canais.";
-      lista.innerHTML = `
-        <div class="erro">
-          Não foi possível carregar os canais.
-          Abra o console do navegador para ver o erro.
-        </div>
-      `;
-    }
-  }
-
-  function mostrarCanais(canais) {
-    status.textContent = `${canais.length} canal(is) encontrado(s).`;
-
-    lista.innerHTML = "";
-
-    canais.forEach(canal => {
-      const card = document.createElement("article");
-      card.className = "canal";
-
-      const nome = canal.name || "Canal sem nome";
-      const descricao = canal.description || "Canal disponível";
-      const categoria = canal.category || "Sem categoria";
-      const logo = canal.logo_url || "";
-
-      const embed =
-        canal.embeds &&
-        canal.embeds.length > 0
-          ? canal.embeds[0].embed_url
-          : "";
-
-      const programa =
-        canal.epg &&
-        canal.epg.current
-          ? canal.epg.current.title
-          : "";
-
-      card.innerHTML = `
-        ${
-          logo
-            ? `<img
-                src="${logo}"
-                alt="Logo de ${nome}"
-                class="logo-canal"
-              >`
-            : ""
-        }
-
-        <h3>${nome}</h3>
-
-        <span class="categoria">
-          ${categoria}
-        </span>
-
-        <p>${descricao}</p>
-
-        ${
-          programa
-            ? `<p class="programa">Agora: ${programa}</p>`
-            : ""
-        }
-
-        ${
-          embed
-            ? `<button class="assistir">
-                Assistir
-              </button>`
-            : `<p class="indisponivel">
-                Reprodução indisponível
-              </p>`
-        }
-      `;
-
-      if (embed) {
-        const botao = card.querySelector(".assistir");
-
-        botao.addEventListener("click", () => {
-          abrirPlayer(embed, nome);
-        });
-      }
-
-      lista.appendChild(card);
-    });
-  }
-
-  async function buscarCanais() {
-    const termo = busca.value.trim();
-
-    if (!termo) {
-      carregarCanais();
-      return;
+    function escapar(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
     }
 
-    try {
-      status.textContent = "Pesquisando...";
+    async function carregarCanais() {
+      try {
+        status.textContent = "Carregando canais...";
+
+        const resposta = await fetch(`${API}/channels`);
+
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const resultado = await resposta.json();
+        mostrarCanais(resultado.data || []);
+      } catch (erro) {
+        console.error("Erro ao carregar canais:", erro);
+        status.textContent = "Erro ao carregar os canais.";
+        lista.innerHTML = `
+          <div class="erro">
+            Não foi possível carregar os canais. Tente atualizar a página.
+          </div>
+        `;
+      }
+    }
+
+    function mostrarCanais(canais) {
+      status.textContent = `${canais.length} canal(is) encontrado(s).`;
       lista.innerHTML = "";
 
-      const resposta = await fetch(
-        `${API}/search?q=${encodeURIComponent(termo)}`
-      );
+      canais.forEach(canal => {
+        const nome = canal.name || "Canal sem nome";
+        const descricao = canal.description || "Canal disponível";
+        const categoria = canal.category || "Sem categoria";
+        const logo = canal.logo_url || "";
+        const embed = canal.embeds?.[0]?.embed_url || "";
+        const programa = canal.epg?.current?.title || "";
 
-      if (!resposta.ok) {
-        throw new Error(`Erro HTTP: ${resposta.status}`);
+        const card = document.createElement("article");
+        card.className = "canal";
+
+        card.innerHTML = `
+          ${logo ? `<img src="${escapar(logo)}" alt="Logo de ${escapar(nome)}" 
+class="logo-canal">` : ""}
+          <h3>${escapar(nome)}</h3>
+          <span class="categoria">${escapar(categoria)}</span>
+          <p>${escapar(descricao)}</p>
+          ${programa ? `<p class="programa">Agora: ${escapar(programa)}</p>` : ""}
+          ${embed ? `<button class="assistir">Assistir</button>` : `<p class="indisponivel">Reprodução indisponível</p>`}
+        `;
+
+        if (embed) {
+          card.querySelector(".assistir").addEventListener("click", () => {
+            abrirPlayer(embed, nome);
+          });
+        }
+
+        lista.appendChild(card);
+      });
+    }
+
+    async function buscarCanais() {
+      const termo = busca.value.trim();
+
+      if (!termo) {
+        carregarCanais();
+        return;
       }
 
-      const resultado = await resposta.json();
+      try {
+        status.textContent = "Pesquisando...";
+        lista.innerHTML = "";
 
-      const canais = resultado.data?.channels || [];
+        const resposta = await fetch(
+          `${API}/search?q=${encodeURIComponent(termo)}`
+        );
 
-      mostrarCanais(canais);
-    } catch (erro) {
-      console.error("Erro na busca:", erro);
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
 
-      status.textContent = "Erro ao pesquisar.";
+        const resultado = await resposta.json();
+        mostrarCanais(resultado.data?.channels || []);
+      } catch (erro) {
+        console.error("Erro na busca:", erro);
+        status.textContent = "Erro ao pesquisar.";
+      }
     }
-  }
 
-let canalAtual = "";
-let temporizadorFallback = null;
+    function abrirPlayer(url, nome) {
+      canalAtual = url;
+      tituloPlayer.textContent = nome;
+      iframe.src = url;
+      iframe.setAttribute(
+        "sandbox",
+        "allow-scripts allow-same-origin allow-forms allow-presentation"
+      );
+      fallback.style.display = "none";
+      modal.style.display = "flex";
 
-function abrirPlayer(url, nome) {
-  const modal = document.getElementById("playerModal");
-  const iframe = document.getElementById("iframePlayer");
-  const titulo = document.getElementById("tituloPlayer");
-  const fallback = document.getElementById("fallbackPlayer");
-
-  canalAtual = url;
-
-  titulo.textContent = nome;
-  iframe.src = url;
-
-  // Mantém o sandbox na primeira tentativa
-  iframe.setAttribute(
-    "sandbox",
-    "allow-scripts allow-same-origin allow-forms allow-presentation"
-  );
-
-  fallback.style.display = "none";
-  modal.style.display = "flex";
-
-  clearTimeout(temporizadorFallback);
-
-  // Se não carregar em 8 segundos, oferece o modo antigo
-  temporizadorFallback = setTimeout(() => {
-    fallback.style.display = "block";
-  }, 8000);
-}
-
-function abrirModoAntigo() {
-  if (!canalAtual) {
-    return;
-  }
-
-  // O modelo antigo abre o endereço diretamente em outra aba
-  window.open(canalAtual, "_blank", "noopener,noreferrer");
-}
-
-function fecharPlayer() {
-  const modal = document.getElementById("playerModal");
-  const iframe = document.getElementById("iframePlayer");
-  const fallback = document.getElementById("fallbackPlayer");
-
-  clearTimeout(temporizadorFallback);
-
-  iframe.src = "";
-  fallback.style.display = "none";
-  modal.style.display = "none";
-  canalAtual = "";
-}
-
-
-  busca.addEventListener("keydown", evento => {
-    if (evento.key === "Enter") {
-      buscarCanais();
+      clearTimeout(temporizadorFallback);
+      temporizadorFallback = setTimeout(() => {
+        fallback.style.display = "block";
+      }, 8000);
     }
-  });
 
-  // Esta linha é indispensável:
-  carregarCanais();
-</script>
+    function abrirModoAntigo() {
+      if (canalAtual) {
+        window.open(canalAtual, "_blank", "noopener,noreferrer");
+      }
+    }
 
-          
+    function fecharPlayer() {
+      clearTimeout(temporizadorFallback);
+      iframe.src = "";
+      fallback.style.display = "none";
+      modal.style.display = "none";
+      canalAtual = "";
+    }
+
+    document.getElementById("botaoBuscar").addEventListener("click", buscarCanais);
+    document.getElementById("botaoFechar").addEventListener("click", fecharPlayer);
+    document.getElementById("botaoModoAntigo").addEventListener("click", abrirModoAntigo);
+
+    busca.addEventListener("keydown", evento => {
+      if (evento.key === "Enter") {
+        buscarCanais();
+      }
+    });
+
+    carregarCanais();
+  </script>
 </body>
 </html>
