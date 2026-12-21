@@ -123,12 +123,9 @@
 }
 
     
-    .canal p {
+.canal p {
   margin: 5px 0;
   font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .categoria {
@@ -136,12 +133,9 @@
   font-size: 11px;
 }
 
-.programa {
+.canal p.programa {
   display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-
+  width: 100%;
   min-height: 36px;
   max-height: 36px;
   margin: 6px 0 0;
@@ -150,6 +144,15 @@
   font-size: 13px !important;
   line-height: 18px;
   text-align: center;
+
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
     .indisponivel {
@@ -223,7 +226,7 @@
 .link-header:hover {
   color: inherit;
 }
-    .programa.vazio {
+    .canal p.programa.vazio {
   visibility: hidden;
 }
   </style>
