@@ -390,9 +390,21 @@ if (embed) {
     }
 
 function abrirModoAntigo() {
-  if (canalAtual) {
-    window.location.href = canalAtual;
+  if (!canalAtual) {
+    return;
   }
+
+  const iframe = document.getElementById("iframePlayer");
+  const fallback = document.getElementById("fallbackPlayer");
+
+  // Remove as restrições que impedem alguns canais de funcionar
+  iframe.removeAttribute("sandbox");
+
+  // Reabre o mesmo canal dentro do player
+  iframe.src = canalAtual;
+
+  // Esconde o aviso de fallback
+  fallback.style.display = "none";
 }
 
     function fecharPlayer() {
