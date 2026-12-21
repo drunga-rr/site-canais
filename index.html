@@ -178,6 +178,26 @@
   font-size: 25px;
   border-radius: 5px;
 }
+
+    .fallback-player {
+  display: none;
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #7a4b00;
+  text-align: center;
+}
+
+.fallback-player button {
+  background: #0d477c;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
   </style>
 </head>
 
@@ -205,23 +225,33 @@
     <input id="busca" type="search">
     
     <div id="playerModal" class="modal">
+<div id="playerModal" class="modal">
   <div class="modal-conteudo">
     <button class="fechar" onclick="fecharPlayer()">×</button>
 
     <h2 id="tituloPlayer"></h2>
 
-<iframe
-  id="iframePlayer"
-  width="100%"
-  height="480"
-  frameborder="0"
-  allowfullscreen
-  allow="autoplay; encrypted-media; picture-in-picture"
-  sandbox="allow-scripts allow-same-origin allow-forms allow-presentation">
-</iframe>
-    
-  </div>
+    <iframe
+      id="iframePlayer"
+      width="100%"
+      height="480"
+      frameborder="0"
+      allowfullscreen
+      allow="autoplay; encrypted-media; picture-in-picture"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation">
+    </iframe>
+
+    <div id="fallbackPlayer" class="fallback-player">
+      <p>
+        Este canal não carregou dentro do site.
+      </p>
+
+      <button onclick="abrirModoAntigo()">
+        Abrir modo compatível
+      </button>
     </div>
+  </div>
+</div>
   </main>
 
 <script>
@@ -367,31 +397,59 @@
     }
   }
 
+let canalAtual = "";
+let temporizadorFallback = null;
+
 function abrirPlayer(url, nome) {
   const modal = document.getElementById("playerModal");
   const iframe = document.getElementById("iframePlayer");
   const titulo = document.getElementById("tituloPlayer");
+  const fallback = document.getElementById("fallbackPlayer");
+
+  canalAtual = url;
 
   titulo.textContent = nome;
   iframe.src = url;
+
+  // Mantém o sandbox na primeira tentativa
+  iframe.setAttribute(
+    "sandbox",
+    "allow-scripts allow-same-origin allow-forms allow-presentation"
+  );
+
+  fallback.style.display = "none";
   modal.style.display = "flex";
+
+  clearTimeout(temporizadorFallback);
+
+  // Se não carregar em 8 segundos, oferece o modo antigo
+  temporizadorFallback = setTimeout(() => {
+    fallback.style.display = "block";
+  }, 8000);
+}
+
+function abrirModoAntigo() {
+  if (!canalAtual) {
+    return;
+  }
+
+  // O modelo antigo abre o endereço diretamente em outra aba
+  window.open(canalAtual, "_blank", "noopener,noreferrer");
 }
 
 function fecharPlayer() {
   const modal = document.getElementById("playerModal");
   const iframe = document.getElementById("iframePlayer");
+  const fallback = document.getElementById("fallbackPlayer");
+
+  clearTimeout(temporizadorFallback);
 
   iframe.src = "";
+  fallback.style.display = "none";
   modal.style.display = "none";
+  canalAtual = "";
 }
 
-  function fecharPlayer() {
-    const modal = document.getElementById("playerModal");
-    const iframe = document.getElementById("iframePlayer");
-
-    iframe.src = "";
-    modal.style.display = "none";
-  }
 
   busca.addEventListener("keydown", evento => {
     if (evento.key === "Enter") {
