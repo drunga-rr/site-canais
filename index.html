@@ -287,16 +287,39 @@
         const card = document.createElement("article");
         card.className = "canal";
 
-        card.innerHTML = `
-          ${logo ? `<img src="${escapar(logo)}" alt="Logo de ${escapar(nome)}" 
-class="logo-canal">` : ""}
-          <h3>${escapar(nome)}</h3>
-          <span class="categoria">${escapar(categoria)}</span>
-        : `<p class="categoria">${escapar(categoria)}</p>`
-}
-          ${programa ? `<p class="programa">Agora: ${escapar(programa)}</p>` : ""}
-          ${embed ? `<button class="assistir">Assistir</button>` : `<p class="indisponivel">Reprodução indisponível</p>`}
-        `;
+card.innerHTML = `
+  ${
+    logo
+      ? `<img
+          src="${escapar(logo)}"
+          alt="Logo de ${escapar(nome)}"
+          class="logo-canal"
+        >`
+      : ""
+  }
+
+  <h3>${escapar(nome)}</h3>
+
+  <span class="categoria">
+    ${escapar(categoria)}
+  </span>
+
+  ${
+    programa
+      ? `<p class="programa">
+          Agora: ${escapar(programa)}
+        </p>`
+      : ""
+  }
+
+  ${
+    embed
+      ? `<button class="assistir">Assistir</button>`
+      : `<p class="indisponivel">
+          Reprodução indisponível
+        </p>`
+  }
+`;
 
         if (embed) {
           card.querySelector(".assistir").addEventListener("click", () => {
