@@ -185,6 +185,16 @@
       background: #0d477c;
       padding: 10px 16px;
     }
+
+    .canal.clicavel {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.canal.clicavel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
   </style>
 </head>
 
@@ -230,6 +240,7 @@
     </div>
   </main>
 
+  
   <script>
     const API = "https://api.reidoscanais.love";
     const lista = document.getElementById("lista");
@@ -313,19 +324,21 @@ card.innerHTML = `
   }
 
   ${
-    embed
-      ? `<button class="assistir">Assistir</button>`
-      : `<p class="indisponivel">
+    !embed
+      ? `<p class="indisponivel">
           Reprodução indisponível
         </p>`
+      : ""
   }
 `;
 
-        if (embed) {
-          card.querySelector(".assistir").addEventListener("click", () => {
-            abrirPlayer(embed, nome);
-          });
-        }
+if (embed) {
+  card.classList.add("clicavel");
+
+  card.addEventListener("click", () => {
+    abrirPlayer(embed, nome);
+  });
+}
 
         lista.appendChild(card);
       });
