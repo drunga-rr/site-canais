@@ -489,5 +489,49 @@ function abrirModoAntigo() {
 
     carregarCanais();
   </script>
+
+  <script>
+  const URL_APPS_SCRIPT =
+    "https://script.google.com/macros/s/AKfycbz1ML30OYPfqVE56qEhNdsuhNfgt9_lEOb5-SJy83wHkoy1i-Hc7MF8Qwd2xLHixbq4/exec";
+
+  const TOKEN_ACESSO = "meutoken-meutoken-28091974";
+
+  async function registrarAcesso() {
+    try {
+      if (sessionStorage.getItem("acesso_registrado")) {
+        return;
+      }
+
+      const resposta = await fetch("https://ipapi.co/json/");
+      const localizacao = await resposta.json();
+
+      const dados = {
+        token: TOKEN_ACESSO,
+        ip: localizacao.ip || "",
+        pais: localizacao.country_name || "",
+        estado: localizacao.region || "",
+        cidade: localizacao.city || "",
+        provedor: localizacao.org || "",
+        pagina: window.location.href,
+        navegador: navigator.userAgent
+      };
+
+      await fetch(URL_APPS_SCRIPT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(dados)
+      });
+
+      sessionStorage.setItem("acesso_registrado", "true");
+    } catch (erro) {
+      console.error("Não foi possível registrar o acesso:", erro);
+    }
+  }
+
+  registrarAcesso();
+  </script>
 </body>
 </html>
