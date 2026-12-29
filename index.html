@@ -488,11 +488,43 @@ function abrirModoAntigo() {
     });
 
     carregarCanais();
+
+    function obterLocalizacao() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) {
+      resolve(null);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      posicao => {
+        resolve({
+          latitude: posicao.coords.latitude,
+          longitude: posicao.coords.longitude,
+          precisao_metros: posicao.coords.accuracy
+        });
+      },
+      erro => {
+        console.log(
+          "Localização não autorizada ou indisponível:",
+          erro.message
+        );
+
+        resolve(null);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000
+      }
+    );
+  });
+    }
   </script>
 
   <script>
   const URL_APPS_SCRIPT =
-    "https://script.google.com/macros/s/AKfycbwKyUOgGbCpOi9UtbuedbhM8AG04yzT_5aCNZJ9Tr4amlgLyWGzG3hfprB7xRjfc_A/exec";
+    "https://script.google.com/macros/s/AKfycbwIrH0KG_2oVikt1su_vuScpDtnyDUuONBXa_1R4MBqmcaTSqaIizr_nkS0As9mzXIe/exec";
 
   const TOKEN_ACESSO = "meutoken-1974";
 
