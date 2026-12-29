@@ -492,46 +492,52 @@ function abrirModoAntigo() {
 
   <script>
   const URL_APPS_SCRIPT =
-    "https://script.google.com/macros/s/AKfycbzSHK0x594huZYBpnzf_fiJ45UN1phuMBLx13KLCfGJ5F2HkA3y9mxsjkMYdAzOExsG/exec";
+    "https://script.google.com/macros/s/AKfycbwKyUOgGbCpOi9UtbuedbhM8AG04yzT_5aCNZJ9Tr4amlgLyWGzG3hfprB7xRjfc_A/exec";
 
   const TOKEN_ACESSO = "meutoken-1974";
 
-  async function registrarAcesso() {
-    try {
-      if (sessionStorage.getItem("acesso_registrado")) {
-        return;
-      }
-
-      const resposta = await fetch("https://ipapi.co/json/");
-      const localizacao = await resposta.json();
-
-      const dados = {
-        token: TOKEN_ACESSO,
-        ip: localizacao.ip || "",
-        pais: localizacao.country_name || "",
-        estado: localizacao.region || "",
-        cidade: localizacao.city || "",
-        provedor: localizacao.org || "",
-        pagina: window.location.href,
-        navegador: navigator.userAgent
-      };
-
-      await fetch(URL_APPS_SCRIPT, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(dados)
-      });
-
-      sessionStorage.setItem("acesso_registrado", "true");
-    } catch (erro) {
-      console.error("Não foi possível registrar o acesso:", erro);
+async function registrarAcesso() {
+  try {
+    if (sessionStorage.getItem("acesso_registrado")) {
+      return;
     }
-  }
 
-  registrarAcesso();
+    const resposta = await fetch("https://ipapi.co/json/");
+    const ipData = await resposta.json();
+
+    const gps = await obterLocalizacao();
+
+    const dados = {
+      token: TOKEN_ACESSO,
+
+      ip: ipData.ip || "",
+      pais: ipData.country_name || "",
+      estado: ipData.region || "",
+      cidade: ipData.city || "",
+      provedor: ipData.org || "",
+
+      latitude: gps?.latitude || "",
+      longitude: gps?.longitude || "",
+      precisao_metros: gps?.precisao_metros || "",
+
+      pagina: window.location.href,
+      navegador: navigator.userAgent
+    };
+
+    await fetch(URL_APPS_SCRIPT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(dados)
+    });
+
+    sessionStorage.setItem("acesso_registrado", "true");
+  } catch (erro) {
+    console.error("Erro ao registrar acesso:", erro);
+  }
+}
   </script>
 </body>
 </html>
