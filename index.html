@@ -551,12 +551,12 @@ function abrirModoAntigo() {
         cidade: ipData.city || "",
         provedor: ipData.org || "",
 
+        pagina: window.location.href,
+        navegador: navigator.userAgent,
+
         latitude: gps?.latitude || "",
         longitude: gps?.longitude || "",
-        precisao_metros: gps?.precisao_metros || "",
-
-        pagina: window.location.href,
-        navegador: navigator.userAgent
+        precisao_metros: gps?.precisao_metros || ""
       };
 
       await fetch(URL_APPS_SCRIPT, {
