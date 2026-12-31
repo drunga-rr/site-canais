@@ -86,22 +86,10 @@
       color: #52606d;
     }
 
-.grupo-categoria {
-  margin: 12px 0 20px;
-}
-
-.titulo-categoria {
-  margin: 10px 4px 8px;
-  padding-bottom: 5px;
-  border-bottom: 2px solid #d9e2ec;
-  color: #0d477c;
-  font-size: 20px;
-}
-
-.grupo-categoria .canais {
+.canais {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-  gap: 10px;
+  gap: 14px;
   align-items: start;
 }
 
@@ -109,9 +97,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 0;
-  height: auto;
-  padding: 6px;
+  min-height: 225px;
+  height: 225px;
+  padding: 8px;
   background: white;
   border: 1px solid #e1e5e9;
   border-radius: 12px;
@@ -121,9 +109,9 @@
 
 .canal h3 {
   width: 100%;
-  margin: 2px 0 3px;
+  margin: 3px 0 5px;
   color: #111;
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -169,7 +157,7 @@
 .canal p.programa {
   display: -webkit-box;
   width: 100%;
-  min-height: 0;
+  min-height: 30px;
   max-height: 30px;
   margin: 3px 0 0;
 
@@ -258,7 +246,7 @@
   color: inherit;
 }
     .canal p.programa.vazio {
-  display: none;
+  visibility: hidden;
 }
   </style>
 <!-- Cloudflare Web Analytics -->
@@ -365,14 +353,15 @@
       const ordenados = [...canais].sort((a, b) => {
         const categoriaA = a.category || "Sem categoria";
         const categoriaB = b.category || "Sem categoria";
-        const comparacaoCategoria = categoriaA.localeCompare(
+
+        const ordemCategoria = categoriaA.localeCompare(
           categoriaB,
           "pt-BR",
           { sensitivity: "base" }
         );
 
-        if (comparacaoCategoria !== 0) {
-          return comparacaoCategoria;
+        if (ordemCategoria !== 0) {
+          return ordemCategoria;
         }
 
         return (a.name || "").localeCompare(
@@ -382,79 +371,56 @@
         );
       });
 
-      const grupos = new Map();
-
       ordenados.forEach(canal => {
+        const nome = canal.name || "Canal sem nome";
         const categoria = canal.category || "Sem categoria";
+        const logo = canal.logo_url || "";
+        const embed = canal.embeds?.[0]?.embed_url || "";
+        const programa = canal.epg?.current?.title || "";
 
-        if (!grupos.has(categoria)) {
-          grupos.set(categoria, []);
-        }
+        const card = document.createElement("article");
+        card.className = "canal";
 
-        grupos.get(categoria).push(canal);
-      });
-
-      grupos.forEach((canaisDaCategoria, categoria) => {
-        const grupo = document.createElement("section");
-        grupo.className = "grupo-categoria";
-
-        const titulo = document.createElement("h2");
-        titulo.className = "titulo-categoria";
-        titulo.textContent = categoria;
-        grupo.appendChild(titulo);
-
-        const grade = document.createElement("div");
-        grade.className = "canais";
-
-        canaisDaCategoria.forEach(canal => {
-          const nome = canal.name || "Canal sem nome";
-          const logo = canal.logo_url || "";
-          const embed = canal.embeds?.[0]?.embed_url || "";
-          const programa = canal.epg?.current?.title || "";
-
-          const card = document.createElement("article");
-          card.className = "canal";
-
-          card.innerHTML = `
-            ${
-              logo
-                ? `<img
-                    src="${escapar(logo)}"
-                    alt="Logo de ${escapar(nome)}"
-                    class="logo-canal"
-                  >`
-                : ""
-            }
-
-            <h3>${escapar(nome)}</h3>
-
-            ${
-              programa
-                ? `<p class="programa">Agora: ${escapar(programa)}</p>`
-                : ""
-            }
-
-            ${
-              !embed
-                ? `<p class="indisponivel">
-                    Reprodução indisponível
-                  </p>`
-                : ""
-            }
-          `;
-
-          if (embed) {
-            card.classList.add("clicavel");
-            card.addEventListener("click", () => {
-              abrirPlayer(embed, nome);
-            });
+        card.innerHTML = `
+          ${
+            logo
+              ? `<img
+                  src="${escapar(logo)}"
+                  alt="Logo de ${escapar(nome)}"
+                  class="logo-canal"
+                >`
+              : ""
           }
 
-          grade.appendChild(card);
-        });
+          <h3>${escapar(nome)}</h3>
 
-        grupo.appendChild(grade);
-        lista.appendChild(grupo);
+          <span class="categoria">
+            ${escapar(categoria)}
+          </span>
+
+          ${
+            programa
+              ? `<p class="programa">Agora: ${escapar(programa)}</p>`
+              : `<p class="programa vazio"></p>`
+          }
+
+          ${
+            !embed
+              ? `<p class="indisponivel">
+                  Reprodução indisponível
+                </p>`
+              : ""
+          }
+        `;
+
+        if (embed) {
+          card.classList.add("clicavel");
+          card.addEventListener("click", () => {
+            abrirPlayer(embed, nome);
+          });
+        }
+
+        lista.appendChild(card);
       });
     }
 
@@ -531,7 +497,8 @@ function abrirModoAntigo() {
 
     document.getElementById("botaoBuscar").addEventListener("click", buscarCanais);
     document.getElementById("botaoFechar").addEventListener("click", fecharPlayer);
-    document.getElementById("botaoModoAntigo").addEventListener("click", abrirModoAntigo);
+    document.getElementById("botaoModoAntigo").addEventListener("click", 
+abrirModoAntigo);
 
     busca.addEventListener("keydown", evento => {
       if (evento.key === "Enter") {
