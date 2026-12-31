@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <title>Canais ao vivo</title>
+
+  <style>
+   * { box-sizing: border-box; } 
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #102a43;
+    }
+
+    header {
+      
+      background: linear-gradient(135deg, #000000, #151515);
+      color: white;
+      text-align: center;
+    }
+
+    header h1 { margin: 0 0 10px; font-size: 36px; }
+    header p { margin: 0; font-size: 18px; }
+
+    main {
+    /*  max-width: 1200px; 
+      margin: 30px auto;
+      padding: 0 20px; */
+      max-width: 100%;   /* ou simplesmente apague o max-width */
+  width: 100%;
+  margin: 0;
+    }
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.barra input {
+  flex: none;
+  width: 30ch;
+  height: 38px;
+
+  padding: 8px 10px;
+  border: 1px solid #ccd6e0;
+  border-radius: 8px;
+
+  font-size: 14px;
+}
+
+.barra button {
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+    input {
+      flex: 1;
+      padding: 14px;
+      border: 1px solid #ccd6e0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 8px;
+      background: #087f5b;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover { background: #056044; }
+
+    #status {
+      margin: 15px 0;
+      color: #52606d;
+    }
+
+.grupo-categoria {
+  margin: 12px 0 20px;
+}
+
+.titulo-categoria {
+  margin: 10px 4px 8px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #d9e2ec;
+  color: #0d477c;
+  font-size: 20px;
+}
+
+.grupo-categoria .canais {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.canal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  height: auto;
+  padding: 6px;
+  background: white;
+  border: 1px solid #e1e5e9;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.canal h3 {
+  width: 100%;
+  margin: 2px 0 3px;
+  color: #111;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+    .canal p { color: #52606d; }
+
+    .assistir {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #0d477c;
+      color: white;
+    }
+
+    .assistir:hover { background: #08345c; }
+
+    .erro {
+      padding: 18px;
+      border-radius: 8px;
+      background: #fff3f3;
+      color: #b42318;
+    }
+
+.logo-canal {
+  width: 100%;
+  height: 70px;
+  object-fit: contain;
+  margin-bottom: 3px;
+}
+
+    
+.canal p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.categoria {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.canal p.programa {
+  display: -webkit-box;
+  width: 100%;
+  min-height: 0;
+  max-height: 30px;
+  margin: 3px 0 0;
+
+  color: #68737d !important;
+  font-size: 12px !important;
+  line-height: 15px;
+  text-align: center;
+
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+    .indisponivel {
+      color: #999 !important;
+      font-size: 14px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-conteudo {
+      position: relative;
+      width: min(900px, 100%);
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+    }
+
+    .modal-conteudo h2 { margin-top: 0; }
+
+    .fechar {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      z-index: 2;
+      padding: 2px 10px;
+      background: #d92d20;
+      color: white;
+      font-size: 25px;
+      border-radius: 5px;
+    }
+
+    .fallback-player {
+      display: none;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #fff4e5;
+      color: #7a4b00;
+      text-align: center;
+    }
+
+    .fallback-player button {
+      background: #0d477c;
+      padding: 10px 16px;
+    }
+
+    .canal.clicavel {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.canal.clicavel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+    .link-header {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-header:hover {
+  color: inherit;
+}
+    .canal p.programa.vazio {
+  display: none;
+}
+  </style>
+<!-- Cloudflare Web Analytics -->
+<script
+  defer
+  src="https://static.cloudflareinsights.com/beacon.min.js"
+  data-cf-beacon='{"token":"15342dcc6bec47cb8d1f5dca8fa561ab"}'>
+</script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+
+<a href="./" class="link-header">
+  <header>
+    <h1>Canais ao vivo</h1>
+
+  </header>
+</a>
+  
+  <main>
+    <div class="barra">
+      <input
+        id="busca"
+        type="search"
+        placeholder="Digite o nome de um canal..."
+      >
+      <button id="botaoBuscar">Buscar</button>
+    </div>
+
+    <div id="status">Carregando canais...</div>
+    <section id="lista" class="canais"></section>
+
+    <div id="playerModal" class="modal">
+      <div class="modal-conteudo">
+        <button id="botaoFechar" class="fechar">×</button>
+        <h2 id="tituloPlayer"></h2>
+
+        <iframe
+          id="iframePlayer"
+          width="100%"
+          height="480"
+          frameborder="0"
+          allowfullscreen
+          allow="autoplay; encrypted-media; picture-in-picture"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation">
+        </iframe>
+
+        <div id="fallbackPlayer" class="fallback-player">
+          <p>Se este canal estiver bloqueado, clique no botão.</p>
+          <button id="botaoModoAntigo"> Abrir </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  
+  <script>
+    const API = "https://api.reidoscanais.love";
+    const lista = document.getElementById("lista");
+    const status = document.getElementById("status");
+    const busca = document.getElementById("busca");
+    const modal = document.getElementById("playerModal");
+    const iframe = document.getElementById("iframePlayer");
+    const tituloPlayer = document.getElementById("tituloPlayer");
+    const fallback = document.getElementById("fallbackPlayer");
+
+    let canalAtual = "";
+    let temporizadorFallback = null;
+
+    function escapar(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    async function carregarCanais() {
+      try {
+        status.textContent = "Carregando canais...";
+
+        const resposta = await fetch(`${API}/channels`);
+
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const resultado = await resposta.json();
+        mostrarCanais(resultado.data || []);
+      } catch (erro) {
+        console.error("Erro ao carregar canais:", erro);
+        status.textContent = "Erro ao carregar os canais.";
+        lista.innerHTML = `
+          <div class="erro">
+            Não foi possível carregar os canais. Tente atualizar a página.
+          </div>
+        `;
+      }
+    }
+
+    function mostrarCanais(canais) {
+      status.textContent = `${canais.length} canal(is) encontrado(s).`;
+      lista.innerHTML = "";
+
+      const ordenados = [...canais].sort((a, b) => {
+        const categoriaA = a.category || "Sem categoria";
+        const categoriaB = b.category || "Sem categoria";
+        const comparacaoCategoria = categoriaA.localeCompare(
+          categoriaB,
+          "pt-BR",
+          { sensitivity: "base" }
+        );
+
+        if (comparacaoCategoria !== 0) {
+          return comparacaoCategoria;
+        }
+
+        return (a.name || "").localeCompare(
+          b.name || "",
+          "pt-BR",
+          { sensitivity: "base" }
+        );
+      });
+
+      const grupos = new Map();
+
+      ordenados.forEach(canal => {
+        const categoria = canal.category || "Sem categoria";
+
+        if (!grupos.has(categoria)) {
+          grupos.set(categoria, []);
+        }
+
+        grupos.get(categoria).push(canal);
+      });
+
+      grupos.forEach((canaisDaCategoria, categoria) => {
+        const grupo = document.createElement("section");
+        grupo.className = "grupo-categoria";
+
+        const titulo = document.createElement("h2");
+        titulo.className = "titulo-categoria";
+        titulo.textContent = categoria;
+        grupo.appendChild(titulo);
+
+        const grade = document.createElement("div");
+        grade.className = "canais";
+
+        canaisDaCategoria.forEach(canal => {
+          const nome = canal.name || "Canal sem nome";
+          const logo = canal.logo_url || "";
+          const embed = canal.embeds?.[0]?.embed_url || "";
+          const programa = canal.epg?.current?.title || "";
+
+          const card = document.createElement("article");
+          card.className = "canal";
+
+          card.innerHTML = `
+            ${
+              logo
+                ? `<img
+                    src="${escapar(logo)}"
+                    alt="Logo de ${escapar(nome)}"
+                    class="logo-canal"
+                  >`
+                : ""
+            }
+
+            <h3>${escapar(nome)}</h3>
+
+            ${
+              programa
+                ? `<p class="programa">Agora: ${escapar(programa)}</p>`
+                : ""
+            }
+
+            ${
+              !embed
+                ? `<p class="indisponivel">
+                    Reprodução indisponível
+                  </p>`
+                : ""
+            }
+          `;
+
+          if (embed) {
+            card.classList.add("clicavel");
+            card.addEventListener("click", () => {
+              abrirPlayer(embed, nome);
+            });
+          }
+
+          grade.appendChild(card);
+        });
+
+        grupo.appendChild(grade);
+        lista.appendChild(grupo);
+      });
+    }
+
+    async function buscarCanais() {
+      const termo = busca.value.trim();
+
+      if (!termo) {
+        carregarCanais();
+        return;
+      }
+
+      try {
+        status.textContent = "Pesquisando...";
+        lista.innerHTML = "";
+
+        const resposta = await fetch(
+          `${API}/search?q=${encodeURIComponent(termo)}`
+        );
+
+        if (!resposta.ok) {
+          throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const resultado = await resposta.json();
+        mostrarCanais(resultado.data?.channels || []);
+      } catch (erro) {
+        console.error("Erro na busca:", erro);
+        status.textContent = "Erro ao pesquisar.";
+      }
+    }
+
+    function abrirPlayer(url, nome) {
+      canalAtual = url;
+      tituloPlayer.textContent = nome;
+      iframe.src = url;
+      iframe.setAttribute(
+        "sandbox",
+        "allow-scripts allow-same-origin allow-forms allow-presentation"
+      );
+      fallback.style.display = "none";
+      modal.style.display = "flex";
+
+      clearTimeout(temporizadorFallback);
+      temporizadorFallback = setTimeout(() => {
+        fallback.style.display = "block";
+      }, 4000);
+    }
+
+function abrirModoAntigo() {
+  if (!canalAtual) {
+    return;
+  }
+
+  const iframe = document.getElementById("iframePlayer");
+  const fallback = document.getElementById("fallbackPlayer");
+
+  // Remove as restrições que impedem alguns canais de funcionar
+  iframe.removeAttribute("sandbox");
+
+  // Reabre o mesmo canal dentro do player
+  iframe.src = canalAtual;
+
+  // Esconde o aviso de fallback
+  fallback.style.display = "none";
+}
+
+    function fecharPlayer() {
+      clearTimeout(temporizadorFallback);
+      iframe.src = "";
+      fallback.style.display = "none";
+      modal.style.display = "none";
+      canalAtual = "";
+    }
+
+    document.getElementById("botaoBuscar").addEventListener("click", buscarCanais);
+    document.getElementById("botaoFechar").addEventListener("click", fecharPlayer);
+    document.getElementById("botaoModoAntigo").addEventListener("click", abrirModoAntigo);
+
+    busca.addEventListener("keydown", evento => {
+      if (evento.key === "Enter") {
+        buscarCanais();
+      }
+    });
+
+    carregarCanais();
+
+    function obterLocalizacao() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) {
+      resolve(null);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      posicao => {
+        resolve({
+          latitude: posicao.coords.latitude,
+          longitude: posicao.coords.longitude,
+          precisao_metros: posicao.coords.accuracy
+        });
+      },
+      erro => {
+        console.log(
+          "Localização não autorizada ou indisponível:",
+          erro.message
+        );
+
+        resolve(null);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000
+      }
+    );
+  });
+    }
+  </script>
+
+  <script>
+  const URL_APPS_SCRIPT =
+    "https://script.google.com/macros/s/AKfycbwJHWieglzhdPb0XQAsKz3N4ucAMieL3wRjTM6WwWb5ZpjxYf_5jipBYhrVoa0cdAuC/exec";
+
+  const TOKEN_ACESSO = "meutoken-1974";
+
+  // Chave nova para não usar o registro antigo da sessão
+  const CHAVE_SESSAO = "acesso_com_localizacao_v2";
+
+  async function registrarAcesso() {
+    try {
+      if (sessionStorage.getItem(CHAVE_SESSAO)) {
+        return;
+      }
+
+      const resposta = await fetch("https://ipapi.co/json/");
+      const ipData = await resposta.json();
+
+      const gps = await obterLocalizacao();
+
+      const dados = {
+        token: TOKEN_ACESSO,
+
+        ip: ipData.ip || "",
+        pais: ipData.country_name || "",
+        estado: ipData.region || "",
+        cidade: ipData.city || "",
+        provedor: ipData.org || "",
+
+        pagina: window.location.href,
+        navegador: navigator.userAgent,
+
+        latitude: gps?.latitude || "",
+        longitude: gps?.longitude || "",
+        precisao_metros: gps?.precisao_metros || ""
+      };
+
+      await fetch(URL_APPS_SCRIPT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(dados)
+      });
+
+      sessionStorage.setItem(CHAVE_SESSAO, "true");
+
+    } catch (erro) {
+      console.error("Erro ao registrar acesso:", erro);
+    }
+  }
+
+  // Esta chamada estava faltando
+  registrarAcesso();
+  </script>
+</body>
+</html>
