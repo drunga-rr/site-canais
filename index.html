@@ -97,9 +97,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 225px;
-  height: 225px;
+
+  min-height: 0;
+  height: auto;
   padding: 8px;
+
   background: white;
   border: 1px solid #e1e5e9;
   border-radius: 12px;
@@ -107,15 +109,14 @@
   text-align: center;
 }
 
-.canal h3 {
-  width: 100%;
-  margin: 3px 0 5px;
+    .canal h3 {
+  margin: 3px 0 6px;
   color: #111;
-  font-size: 15px;
+  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
+    }
 
     .canal p { color: #52606d; }
 
@@ -159,7 +160,7 @@
   width: 100%;
   min-height: 30px;
   max-height: 30px;
-  margin: 3px 0 0;
+  margin: 4px 0 0;
 
   color: #68737d !important;
   font-size: 12px !important;
@@ -350,6 +351,7 @@
       status.textContent = `${canais.length} canal(is) encontrado(s).`;
       lista.innerHTML = "";
 
+      // Ordena primeiro pela categoria e depois pelo nome do canal.
       const ordenados = [...canais].sort((a, b) => {
         const categoriaA = a.category || "Sem categoria";
         const categoriaB = b.category || "Sem categoria";
@@ -373,6 +375,7 @@
 
       ordenados.forEach(canal => {
         const nome = canal.name || "Canal sem nome";
+        const descricao = canal.description || "Canal disponível";
         const categoria = canal.category || "Sem categoria";
         const logo = canal.logo_url || "";
         const embed = canal.embeds?.[0]?.embed_url || "";
@@ -415,6 +418,7 @@
 
         if (embed) {
           card.classList.add("clicavel");
+
           card.addEventListener("click", () => {
             abrirPlayer(embed, nome);
           });
@@ -497,8 +501,7 @@ function abrirModoAntigo() {
 
     document.getElementById("botaoBuscar").addEventListener("click", buscarCanais);
     document.getElementById("botaoFechar").addEventListener("click", fecharPlayer);
-    document.getElementById("botaoModoAntigo").addEventListener("click", 
-abrirModoAntigo);
+    document.getElementById("botaoModoAntigo").addEventListener("click", abrirModoAntigo);
 
     busca.addEventListener("keydown", evento => {
       if (evento.key === "Enter") {
